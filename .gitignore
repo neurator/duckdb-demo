@@ -1,0 +1,24 @@
+# Python environments, bytecode, and test/tool caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter runtime state
+.ipynb_checkpoints/
+
+# Local credentials and environment configuration
+.env
+.env.*
+!.env.example
+
+# Generated DuckDB, DuckLake, and Parquet outputs
+*.duckdb
+*.duckdb.wal
+*.ducklake
+*.ducklake.wal
+*.parquet
+/output/medallion_data/

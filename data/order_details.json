@@ -1,0 +1,6 @@
+[
+  {"order_id": 1001, "product": "Notebook", "amount": 12.50},
+  {"order_id": 1002, "product": "Keyboard", "amount": 79.00},
+  {"order_id": 1003, "product": "Notebook", "amount": 18.75},
+  {"order_id": 1004, "product": "Monitor", "amount": 149.99}
+]

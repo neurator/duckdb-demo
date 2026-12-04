@@ -1,0 +1,53 @@
+# Developed in VS Code on Linux with Python 3.13.18 (venv).
+# The SQL Server driver requires Python 3.10+; 3.13.18 is the environment used here.
+# The active notebook kernel uses DuckDB 2.0.1; the minimum below supports DuckLake 1.1.
+#
+# VS Code notebook setup (install the Python and Jupyter extensions separately):
+# https://code.visualstudio.com/docs/datascience/jupyter-notebooks
+# DuckDB Python installation and usage:
+# https://duckdb.org/docs/2.0/clients/python/overview.html
+# DuckLake 1.1 requires DuckDB 2.0.0+. The notebook runs INSTALL/LOAD ducklake;
+# DuckLake is a DuckDB extension, not a separate pip package.
+# https://ducklake.select/docs/stable/duckdb/installation.html
+#
+# The duckdb package supplies the duckdb.connect and duckdb.sql APIs used here;
+# no separate pip packages are needed for DuckDB Python submodules.
+duckdb>=2.0.0
+pyarrow
+pandas
+polars
+mssql-python
+ipykernel
+ipython
+
+# SQL Server Express setup (external prerequisite; not installed by pip)
+# 1. Download SQL Server Express for Windows:
+#    https://www.microsoft.com/en-us/sql-server/sql-server-downloads
+#    Select "SQL Server 2025 Express" (or a currently supported Express release).
+# 2. Install a Database Engine instance, typically named SQLEXPRESS. In SQL Server
+#    Configuration Manager, enable TCP/IP and restart that instance. For a remote
+#    Python client, allow the chosen TCP port through the Windows firewall.
+# 3. Enable SQL Server and Windows Authentication mode (mixed mode), restart SQL
+#    Server, and create a SQL login for this demo. The sample query uses only VALUES
+#    and can run in the master database; no sample database or table is needed.
+# 4. Set MSSQL_CONNECTION_STRING in the environment inherited by the notebook
+#    kernel. For a local named instance, SQL Server Browser must be running:
+#
+#    Windows PowerShell:
+#    $env:MSSQL_CONNECTION_STRING = "Server=localhost\SQLEXPRESS;Database=master;UID=demo_user;PWD=replace_me;Encrypt=yes;TrustServerCertificate=yes"
+#
+#    Linux/macOS, connecting to a Windows host with TCP port 1433:
+#    export MSSQL_CONNECTION_STRING='Server=<host>,1433;Database=master;UID=demo_user;PWD=replace_me;Encrypt=yes;TrustServerCertificate=yes'
+#
+#    TrustServerCertificate=yes is for this local demo only. Use a valid trusted
+#    certificate in shared or production environments. Keep credentials out of code.
+#
+#
+# Helpful links:
+# SQL Server Express downloads: https://www.microsoft.com/en-us/sql-server/sql-server-downloads
+# SQL Server installation guide: https://learn.microsoft.com/en-us/sql/database-engine/install-windows/install-sql-server-from-the-installation-wizard-setup
+# mssql-python quickstart: https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/python-sql-driver-mssql-python-quickstart
+# mssql-python Arrow integration: https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/arrow-integration
+# Python driver package: https://pypi.org/project/mssql-python/
+# Install SQL Server on Linux container: https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker
+# Install SQL Server on Ubuntu: https://learn.microsoft.com/en-us/sql/linux/install-upgrade/quickstart-install-ubuntu?view=sql-server-ver17
