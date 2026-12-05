@@ -12,10 +12,14 @@ integration is optional; the local examples run without a SQL Server instance.
 
 - **DuckDB:** [Documentation](https://duckdb.org/docs/stable/) and
   [Python client](https://duckdb.org/docs/stable/clients/python/overview.html)
+- **DuckDB clients and tools:** [Command-line client](https://duckdb.org/docs/2.0/clients/cli/overview.html)
+  and [other language clients and platforms](https://duckdb.org/docs/2.0/clients/overview.html)
 - **DuckLake:** [Documentation](https://ducklake.select/docs/stable/) and
   [DuckDB installation](https://ducklake.select/docs/stable/duckdb/installation.html)
 - **mssql-python:** [Quickstart](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/python-sql-driver-mssql-python-quickstart)
   and [Arrow integration](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/arrow-integration)
+- **MotherDuck Web UI:** [Quick tour](https://motherduck.com/docs/getting-started/interfaces/motherduck-quick-tour/)
+  and [open the UI](https://app.motherduck.com/) (requires a MotherDuck account)
 
 ## Demo contents
 
