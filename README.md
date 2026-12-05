@@ -64,6 +64,5 @@ in order. On the first run, DuckDB downloads the `ducklake` extension.  Recommen
 same time as the other demo to get the ui call to work as expected
 
 Local file exploration works without SQL Server; the notebook skips its
-optional SQL Server section unless
-`MSSQL_CONNECTION_STRING` is configured. The notebook creates
+optional SQL Server section unless `MSSQL_CONNECTION_STRING` is configured. The notebook creates
 `output/orders.parquet` and persists analysis tables in `output/analytics.duckdb`.
