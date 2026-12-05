@@ -1,0 +1,50 @@
+(.venv) rna@linmint:~/Python/duckdb-demo/output$ duckdb -readonly medallion_catalog.ducklake
+DuckDB v2.0.1 (Cyanoptera)
+Enter ".help" for usage hints.
+medallion_catalog D show tables;
+┌───────────────────────────────────────┐
+│                 name                  │
+│                varchar                │
+├───────────────────────────────────────┤
+│ ducklake_column                       │
+│ ducklake_column_mapping               │
+│ ducklake_column_tag                   │
+│ ducklake_data_file                    │
+│ ducklake_delete_file                  │
+│ ducklake_file_column_stats            │
+│ ducklake_file_partition_value         │
+│ ducklake_file_variant_stats           │
+│ ducklake_files_scheduled_for_deletion │
+│ ducklake_inlined_data_tables          │
+│ ducklake_macro                        │
+│ ducklake_macro_impl                   │
+│ ducklake_macro_parameters             │
+│ ducklake_metadata                     │
+│ ducklake_name_mapping                 │
+│ ducklake_partition_column             │
+│ ducklake_partition_info               │
+│ ducklake_schema                       │
+│ ducklake_schema_versions              │
+│ ducklake_snapshot                     │
+│ ducklake_snapshot_changes             │
+│ ducklake_sort_expression              │
+│ ducklake_sort_info                    │
+│ ducklake_table                        │
+│ ducklake_table_column_stats           │
+│ ducklake_table_stats                  │
+│ ducklake_tag                          │
+│ ducklake_view                         │
+│ ducklake_view_column_tag              │
+└───────────────────────────────────────┘
+                 29 rows               
+medallion_catalog D from ducklake_metadata;
+┌────────────┬─────────────────────────────────────────────────────┬─────────┬──────────┐
+│    key     │                        value                        │  scope  │ scope_id │
+│  varchar   │                       varchar                       │ varchar │  int64   │
+├────────────┼─────────────────────────────────────────────────────┼─────────┼──────────┤
+│ version    │ 1.1                                                 │ NULL    │     NULL │
+│ created_by │ DuckDB 8d78114e90                                   │ NULL    │     NULL │
+│ data_path  │ /home/rna/Python/duckdb-demo/output/medallion_data/ │ NULL    │     NULL │
+│ encrypted  │ false                                               │ NULL    │     NULL │
+└────────────┴─────────────────────────────────────────────────────┴─────────┴──────────┘
+medallion_catalog D 
