@@ -277,3 +277,13 @@ Chronological record of the user-visible prompts and final responses in this con
 **Assistant**
 
 > Replaced dynamic `%run` setup with typed initializer functions and explicitly bound each returned setup field in the notebooks. Pylance can now resolve those names through normal imports and dataclass attributes.
+
+## 28. 2026-12-05 — Expand educational comments and technology references
+
+**User**
+
+> please update both ducklake_demonstration and nyc_taxi_dlt_ingesttion to include # style comments and hyperlinks. This is an educational resource. In setup.py, also include # style comments and links to project pages for all used modules. Finally, create a fairly complete section of links in the readme at the bottom covering all the technologies used in this project, other than duckdb and mssql_python which is referenced at the beginning
+
+**Assistant**
+
+> Added explanatory `#` comments and official documentation links throughout the DuckLake and NYC Taxi dlt notebooks, documented every module used by `setup.py`, and added a bottom-of-README reference section for the project's other technologies and data sources.

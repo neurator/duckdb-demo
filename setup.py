@@ -1,3 +1,11 @@
+# Standard library: https://docs.python.org/3/library/importlib.html
+# Dataclasses: https://docs.python.org/3/library/dataclasses.html
+# Date/time and timezone utilities: https://docs.python.org/3/library/datetime.html
+# Filesystem paths: https://docs.python.org/3/library/pathlib.html
+# Type annotations: https://docs.python.org/3/library/typing.html
+# DuckDB Python API: https://duckdb.org/docs/stable/clients/python/overview.html
+# TOML parsing: https://docs.python.org/3/library/tomllib.html
+# tomli backport for Python 3.10: https://github.com/hukkin/tomli
 import importlib
 from dataclasses import dataclass
 from datetime import datetime, timezone

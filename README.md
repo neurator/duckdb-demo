@@ -179,3 +179,28 @@ flowchart LR
     BD -->|Parquet data| FILES
     SILVER -->|Parquet data| FILES
 ```
+
+## Technology and data references
+
+- **Python:** [Language documentation](https://docs.python.org/3/) and
+  [typing](https://docs.python.org/3/library/typing.html)
+- **DuckLake:** [Project documentation](https://ducklake.select/docs/stable/) and
+  [DuckDB usage](https://ducklake.select/docs/stable/duckdb/introduction.html)
+- **dlt:** [Documentation](https://dlthub.com/docs/intro),
+  [REST API source](https://dlthub.com/docs/dlt-ecosystem/verified-sources/rest_api),
+  and [filesystem destination](https://dlthub.com/docs/dlt-ecosystem/destinations/filesystem)
+- **Jupyter and IPython:** [Jupyter documentation](https://docs.jupyter.org/en/latest/),
+  [Jupyter notebooks in VS Code](https://code.visualstudio.com/docs/datascience/jupyter-notebooks),
+  [IPython](https://ipython.readthedocs.io/en/stable/), and
+  [IPython kernel](https://ipykernel.readthedocs.io/en/stable/)
+- **DataFrame and columnar tools:** [pandas](https://pandas.pydata.org/docs/),
+  [Polars](https://docs.pola.rs/), and
+  [PyArrow](https://arrow.apache.org/docs/python/)
+- **Apache Parquet:** [Format documentation](https://parquet.apache.org/docs/)
+- **Microsoft SQL Server:** [SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/)
+- **NYC Open Data:** [Yellow Taxi Trip Data](https://data.cityofnewyork.us/Transportation/Yellow-Taxi-Trip-Data/4b4i-vvec),
+  [NYC Taxi Zones](https://data.cityofnewyork.us/Transportation/NYC-Taxi-Zones/8meu-9t5y),
+  and [Socrata API documentation](https://dev.socrata.com/docs/)
+- **TOML configuration:** [TOML specification](https://toml.io/en/),
+  [Python `tomllib`](https://docs.python.org/3/library/tomllib.html), and
+  [`tomli`](https://github.com/hukkin/tomli) for Python 3.10 (builtin to modern Python)
