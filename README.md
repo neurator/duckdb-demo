@@ -11,12 +11,14 @@ a SQL Server instance.
 
 ### Main documentation resources
 
-- **DuckDB:** [Documentation](https://duckdb.org/docs/stable/) and
-  [Python client](https://duckdb.org/docs/stable/clients/python/overview.html)
+- **DuckDB:** [Documentation](https://duckdb.org/docs/stable/), 
+  [Python client](https://duckdb.org/docs/stable/clients/python/overview.html) and 
+  [DuckDB FAQ](https://duckdb.org/faq)
 - **DuckDB clients and tools:** [Command-line client](https://duckdb.org/docs/2.0/clients/cli/overview.html)
   and [other language clients and platforms](https://duckdb.org/docs/2.0/clients/overview.html)
-- **DuckLake:** [Documentation](https://ducklake.select/docs/stable/) and
-  [DuckDB installation](https://ducklake.select/docs/stable/duckdb/installation.html)
+- **DuckLake:** [Documentation](https://ducklake.select/docs/stable/) ,
+  [DuckDB installation](https://ducklake.select/docs/stable/duckdb/installation.html) and
+  [Awesome Ducklake repo](https://github.com/esadek/awesome-ducklake)
 - **mssql-python:** [Quickstart](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/python-sql-driver-mssql-python-quickstart)
   and [Arrow integration](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/arrow-integration)
 - **MotherDuck Web UI:** [Quick tour](https://motherduck.com/docs/getting-started/interfaces/motherduck-quick-tour/)
