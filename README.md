@@ -1,6 +1,23 @@
 # DuckDB demo notebooks
 
-The notebooks demonstrate:
+## Introduction
+
+This is a small, notebook-based demo of a basic workflow with DuckDB, DuckLake,
+and Microsoft's `mssql-python` driver. It explores local CSV and JSON data,
+demonstrates joins and Arrow/dataframe interoperability, writes Parquet, and
+moves sample records through a DuckLake medallion workflow. The SQL Server
+integration is optional; the local examples run without a SQL Server instance.
+
+### Main documentation resources
+
+- **DuckDB:** [Documentation](https://duckdb.org/docs/stable/) and
+  [Python client](https://duckdb.org/docs/stable/clients/python/overview.html)
+- **DuckLake:** [Documentation](https://ducklake.select/docs/stable/) and
+  [DuckDB installation](https://ducklake.select/docs/stable/duckdb/installation.html)
+- **mssql-python:** [Quickstart](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/python-sql-driver-mssql-python-quickstart)
+  and [Arrow integration](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/arrow-integration)
+
+## Demo contents
 
 - DuckDB SQL over the included CSV and JSON files, including a join.
 - Writing and re-reading Parquet.
