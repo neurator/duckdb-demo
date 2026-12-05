@@ -15,6 +15,9 @@ __pycache__/
 .env.*
 !.env.example
 
+# Local-only guidance and scratch files
+/gitexclude/
+
 # Generated DuckDB, DuckLake, and Parquet outputs
 *.duckdb
 *.duckdb.wal
