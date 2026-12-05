@@ -66,3 +66,31 @@ same time as the other demo to get the ui call to work as expected
 Local file exploration works without SQL Server; the notebook skips its
 optional SQL Server section unless `MSSQL_CONNECTION_STRING` is configured. The notebook creates
 `output/orders.parquet` and persists analysis tables in `output/analytics.duckdb`.
+
+## DuckLake medallion flow
+
+The DuckLake notebook lands the CSV and JSON sources in bronze, joins and cleans
+them in silver, then publishes gold aggregates. DuckLake tracks the tables and
+snapshots in its catalog while storing table data as Parquet files.
+
+```mermaid
+flowchart LR
+    CSV["orders.csv"] --> BO["bronze.orders_raw"]
+    JSON["order_details.json"] --> BD["bronze.order_details_raw"]
+    BO -->|join on order_id| SILVER["silver.orders_enriched<br/>cleaned and typed"]
+    BD -->|join on order_id| SILVER
+    SILVER --> G1["gold.sales_by_region_product"]
+    SILVER --> G2["gold.sales_by_region"]
+
+    BO -. metadata .-> CATALOG["DuckLake catalog<br/>output/medallion_catalog.ducklake"]
+    BD -. metadata .-> CATALOG
+    SILVER -. metadata .-> CATALOG
+    G1 -. metadata .-> CATALOG
+    G2 -. metadata .-> CATALOG
+
+    BO -->|Parquet data| FILES["output/medallion_data/<br/>Parquet files"]
+    BD -->|Parquet data| FILES
+    SILVER -->|Parquet data| FILES
+    G1 -->|Parquet data| FILES
+    G2 -->|Parquet data| FILES
+```
