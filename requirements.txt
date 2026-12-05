@@ -1,5 +1,6 @@
 # Developed in VS Code on Linux with Python 3.13.18 (venv).
 # The SQL Server driver requires Python 3.10+; 3.13.18 is the environment used here.
+# tomli supplies TOML parsing on Python 3.10; Python 3.11+ uses tomllib.
 # The active notebook kernel uses DuckDB 2.0.1; the minimum below supports DuckLake 1.1.
 #
 # VS Code notebook setup (install the Python and Jupyter extensions separately):
@@ -9,16 +10,24 @@
 # DuckLake 1.1 requires DuckDB 2.0.0+. The notebook runs INSTALL/LOAD ducklake;
 # DuckLake is a DuckDB extension, not a separate pip package.
 # https://ducklake.select/docs/stable/duckdb/installation.html
+# dlt REST API source and local filesystem destination documentation:
+# https://dlthub.com/docs/dlt-ecosystem/verified-sources/rest_api
+# https://dlthub.com/docs/dlt-ecosystem/destinations/filesystem
+# NYC Open Data Yellow Taxi and taxi-zone endpoints used by the ingestion notebook:
+# https://data.cityofnewyork.us/Transportation/Yellow-Taxi-Trip-Data/4b4i-vvec
+# https://data.cityofnewyork.us/Transportation/NYC-Taxi-Zones/8meu-9t5y
 #
 # The duckdb package supplies the duckdb.connect and duckdb.sql APIs used here;
 # no separate pip packages are needed for DuckDB Python submodules.
 duckdb>=2.0.0
+dlt>=1.33.0,<2.0.0
 pyarrow
 pandas
 polars
 mssql-python
 ipykernel
 ipython
+tomli>=2.0; python_version < "3.11"
 
 # SQL Server Express setup (external prerequisite; not installed by pip)
 # 1. Download SQL Server Express for Windows:
@@ -28,19 +37,23 @@ ipython
 #    Configuration Manager, enable TCP/IP and restart that instance. For a remote
 #    Python client, allow the chosen TCP port through the Windows firewall.
 # 3. Enable SQL Server and Windows Authentication mode (mixed mode), restart SQL
-#    Server, and create a SQL login for this demo. The sample query uses only VALUES
-#    and can run in the master database; no sample database or table is needed.
-# 4. Set MSSQL_CONNECTION_STRING in the environment inherited by the notebook
-#    kernel. For a local named instance, SQL Server Browser must be running:
-#
-#    Windows PowerShell:
-#    $env:MSSQL_CONNECTION_STRING = "Server=localhost\SQLEXPRESS;Database=master;UID=demo_user;PWD=replace_me;Encrypt=yes;TrustServerCertificate=yes"
-#
-#    Linux/macOS, connecting to a Windows host with TCP port 1433:
-#    export MSSQL_CONNECTION_STRING='Server=<host>,1433;Database=master;UID=demo_user;PWD=replace_me;Encrypt=yes;TrustServerCertificate=yes'
+#    Server, and create a SQL login for this demo. To use the SQL Server date
+#    dimension, the selected database must contain dbo.yellow_taxi_trips with
+#    tpep_pickup_datetime and tpep_dropoff_datetime columns. Set
+#    mssql_trips_table in config.toml if the schema or table name differs. The notebook only
+#    reads this table; if the connection or table is unavailable, it generates
+#    the same date dimension with DuckDB from the included sample.
+# 4. Set branch to main or dev and configure mssql_connection_string and
+#    mssql_trips_table in the repository-root config.toml. The notebook uses
+#    branch to select the expected checkout directory; it does not use
+#    environment variables. Never commit a populated connection string.
+#    secrets.toml is ignored and reserved for a separate workflow; the notebook
+#    does not read it. For a local named instance, SQL Server Browser may need
+#    to be running; change Database to the database containing the trip table.
 #
 #    TrustServerCertificate=yes is for this local demo only. Use a valid trusted
-#    certificate in shared or production environments. Keep credentials out of code.
+#    certificate in shared or production environments. Do not commit or share
+#    credentials.
 #
 #
 # Helpful links:
