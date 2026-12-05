@@ -1,3 +1,7 @@
+#
+# Demonstration transcript of DuckDB CLI usage inspecting a DuckLake catalog.
+# Retained as an educational example; the catalog path reflects the original session.
+#
 (.venv) rna@linmint:~/Python/duckdb-demo/output$ duckdb -readonly medallion_catalog.ducklake
 DuckDB v2.0.1 (Cyanoptera)
 Enter ".help" for usage hints.

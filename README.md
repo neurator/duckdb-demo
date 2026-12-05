@@ -3,10 +3,11 @@
 ## Introduction
 
 This is a small, notebook-based demo of a basic workflow with DuckDB, DuckLake,
-and Microsoft's `mssql-python` driver. It explores local CSV and JSON data,
-demonstrates joins and Arrow/dataframe interoperability, writes Parquet, and
-moves sample records through a DuckLake medallion workflow. The SQL Server
-integration is optional; the local examples run without a SQL Server instance.
+NYC Taxi trip data, and Microsoft's `mssql-python` driver. It demonstrates
+ingesting public taxi data with dlt, exploring JSON with DuckDB, joining trips
+to taxi zones, writing Parquet, and moving records through a DuckLake medallion
+workflow. The SQL Server integration is optional; local examples do not require
+a SQL Server instance.
 
 ### Main documentation resources
 
@@ -23,19 +24,46 @@ integration is optional; the local examples run without a SQL Server instance.
 
 ## Demo contents
 
-- DuckDB SQL over the included CSV and JSON files, including a join.
+- Ingest a small Yellow Taxi trip sample and taxi-zone reference data from NYC
+  Open Data using dlt's REST API source; save the results as local JSON Lines.
+- DuckDB SQL over taxi trip and zone JSON Lines, including zone joins and
+  borough/payment summaries.
+- Inspect inferred JSON types with `DESCRIBE` and demonstrate DuckDB-friendly
+  SQL such as alias reuse and `GROUP BY ALL`.
+- A minute-grain datetime dimension with useful date and time buckets, exported as
+  `data/nyc_taxi/dates.csv`.
 - Writing and re-reading Parquet.
-- Fetching SQL Server results as an Apache Arrow table with `mssql-python`.
-- Passing that result to pandas and Polars, then querying all three dataframes
-  and the Arrow table from DuckDB.
+- Generating the datetime dimension in SQL Server or DuckDB, then converting its
+  Arrow result to pandas and Polars and querying each representation with
+  DuckDB.
 - Moving the sample files through DuckLake bronze, silver, and gold layers,
   including snapshots and a time-travel read.
 
+The `nyc_taxi_dlt_ingestion.ipynb` notebook is the primary public-data workflow.
+Two small JSON Lines snapshots are included in `data/nyc_taxi/` for immediate
+offline exploration. Run the notebook to retrieve 1,000 Yellow Taxi trips from
+January 1, 2023 and up to 300 taxi-zone records through the NYC Open Data API.
+The included snapshots contain 1,000 trips and 263 zone records (1,263 rows
+total). Fresh output is checked to contain at least 1,000 and no more than
+10,000 rows; dlt writes fresh JSON Lines files under a run-specific folder in
+the ignored `data/nyc_taxi/dlt_output/`; the notebook reads that run's files
+with DuckDB, joins pickup zones, and persists the exploration in
+`output/nyc_taxi_analytics.duckdb`. The trip sample is intentionally small and
+is not a full TLC trip-data download.
+
 The `duckdb_analytic_exploration.ipynb` notebook walks through the same ideas as
-an analyst workflow: it inspects source schemas and key overlap before joining.
-It writes the joined and summary tables to `output/analytics.duckdb`, and writes
-the joined rows to `output/orders.parquet`. Its SQL Server section is skipped
-unless `MSSQL_CONNECTION_STRING` is configured.
+an analyst workflow using the taxi JSONL samples: it inspects schemas, joins
+trips to pickup/drop-off zones, and saves summaries in
+`output/analytics.duckdb`. It creates a UTC minute-grain datetime dimension
+from the earliest pickup through the latest dropoff, inclusive, and writes
+`data/nyc_taxi/dates.csv`. It first attempts a SQL Server connection using
+`mssql_connection_string` from `config.toml`; if the connection fails, DuckDB
+generates the same dimension. The SQL Server query receives the bounds as
+parameters and uses a recursive CTE; DuckDB derives the bounds from the typed
+trip table. The SQL source paths are configured in `config.toml` and loaded by
+`setup.py` so the notebook can execute the selected engine-specific artifact.
+The notebook also writes `output/yellow_taxi_trips_enriched.parquet`. The local
+examples do not require SQL Server.
 
 The `ducklake_demonstration.ipynb` notebook moves the sample data through bronze,
 silver, and gold layers. It creates a DuckLake catalog at
@@ -53,19 +81,27 @@ duckdb-demo/
 |-- README.md
 |-- ai_directives.md
 |-- copilot_conversation.md
+|-- nyc_taxi_dlt_ingestion.ipynb
 |-- duckdb_analytic_exploration.ipynb
 |-- ducklake_demonstration.ipynb
 |-- requirements.txt
+|-- setup.py  (shared typed notebook setup initializers)
+|-- config.toml  (demo settings; keep credentials out of commits)
+|-- secrets.toml  (workflow-only; ignored by Git and not used by the demo)
+|-- ducksql/
+|   `-- datetime_generation.sql  (DuckDB datetime dimension)
+|-- tsql/
+|   `-- datetime_generation.sql  (SQL Server datetime dimension)
 |-- data/
-|   |-- order_details.json
-|   `-- orders.csv
+|   `-- nyc_taxi/
+|       |-- taxi_zones.jsonl  (included API snapshot)
+|       |-- yellow_taxi_trips.jsonl  (included API snapshot)
+|       |-- dates.csv  (generated minute-grain datetime dimension)
+|       `-- dlt_output/  (fresh API pulls; ignored by Git)
 `-- output/  (generated locally; ignored by Git)
 ```
 
 ## Run
-Demo config assumes this is stored in your home directory within a Python folder.  "~/Python/duckdb-demo".
-
-Adjust the configuration blocks in the notebooks if you install this in another location.
 
 Create and activate a virtual environment, then install the packages:
 
@@ -76,6 +112,27 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+Notebook initialization lives in `setup.py`. Each notebook's first code cell
+imports its typed initializer (`initialize_analytics`, `initialize_ducklake`,
+or `initialize_ingestion`) and explicitly binds the returned setup fields.
+This keeps Pylance aware of the names used in later cells. To use the included
+Taxi snapshots instead of the API, set `run_api_ingestion = False` inside
+`initialize_ingestion()` in `setup.py`.
+
+Set `branch` to `dev` or `main` in the repository-root `config.toml`. The
+notebook uses that value to require the corresponding checkout directory:
+`dev` expects `duckdb-demo-dev`, and `main` expects `duckdb-demo`. Also set
+`mssql_connection_string` to enable the optional SQL Server datetime-generation
+path. The actual connection string was not supplied, so the current setting is
+blank and the notebook uses its DuckDB fallback until you configure it. Do not
+commit or share a populated connection string. `secrets.toml` is an ignored,
+workflow-only file; the demo does not read it.
+
+For the NYC Taxi API workflow, open `nyc_taxi_dlt_ingestion.ipynb` and run the
+cells in order. Fresh API ingestion requires an internet connection to NYC Open
+Data and uses no API credentials for this small sample. The included JSONL
+snapshots can be queried directly when offline.
+
 Open `duckdb_analytic_exploration.ipynb` in VS Code with the Jupyter extension,
 select this virtual environment as the notebook kernel, and run the cells in
 order.
@@ -84,34 +141,66 @@ For the medallion example, open `ducklake_demonstration.ipynb` and run its cells
 in order. On the first run, DuckDB downloads the `ducklake` extension.  Recommended to not run this at the
 same time as the other demo to get the ui call to work as expected
 
-Local file exploration works without SQL Server; the notebook skips its
-optional SQL Server section unless `MSSQL_CONNECTION_STRING` is configured. The notebook creates
-`output/orders.parquet` and persists analysis tables in `output/analytics.duckdb`.
+Run the analytics notebook with the repository root as the current working
+directory. It validates that directory name against the configured `branch` and
+reads SQL Server settings from `config.toml`; it does not use environment
+variables.
+Local file exploration works without SQL Server. When no SQL Server connection is available, the notebook visibly uses DuckDB to
+build the datetime dimension.
 
 ## DuckLake medallion flow
 
-The DuckLake notebook lands the CSV and JSON sources in bronze, joins and cleans
-them in silver, then publishes gold aggregates. DuckLake tracks the tables and
-snapshots in its catalog while storing table data as Parquet files.
+The DuckLake notebook lands Yellow Taxi trips, taxi-zone lookup rows, and the
+minute-grain datetime CSV in bronze, joins and cleans them in silver, then
+publishes gold aggregates. DuckLake tracks the tables and snapshots in its
+catalog while storing table data as Parquet files.
 
 ```mermaid
 flowchart LR
-    CSV["orders.csv"] --> BO["bronze.orders_raw"]
-    JSON["order_details.json"] --> BD["bronze.order_details_raw"]
-    BO -->|join on order_id| SILVER["silver.orders_enriched<br/>cleaned and typed"]
-    BD -->|join on order_id| SILVER
-    SILVER --> G1["gold.sales_by_region_product"]
-    SILVER --> G2["gold.sales_by_region"]
+    TRIPS["yellow_taxi_trips.jsonl"] --> BT["bronze.trips_raw"]
+    ZONES["taxi_zones.jsonl"] --> BZ["bronze.zones_raw"]
+    DATES["dates.csv"] --> BD["bronze.dates_dim"]
+    BT -->|pickup/dropoff location IDs| SILVER["silver.trips_enriched<br/>typed and joined"]
+    BZ -->|location ID lookup| SILVER
+    BT -->|pickup minute| SILVER
+    BD -->|minute dimension| SILVER
+    SILVER --> G1["gold.trips_by_pickup_minute"]
+    SILVER --> G2["gold.trips_by_borough"]
 
-    BO -. metadata .-> CATALOG["DuckLake catalog<br/>output/medallion_catalog.ducklake"]
+    BT -. metadata .-> CATALOG["DuckLake catalog<br/>output/medallion_catalog.ducklake"]
+    BZ -. metadata .-> CATALOG
     BD -. metadata .-> CATALOG
     SILVER -. metadata .-> CATALOG
     G1 -. metadata .-> CATALOG
     G2 -. metadata .-> CATALOG
 
-    BO -->|Parquet data| FILES["output/medallion_data/<br/>Parquet files"]
+    BT -->|Parquet data| FILES["output/medallion_data/<br/>Parquet files"]
+    BZ -->|Parquet data| FILES
     BD -->|Parquet data| FILES
     SILVER -->|Parquet data| FILES
-    G1 -->|Parquet data| FILES
-    G2 -->|Parquet data| FILES
 ```
+
+## Technology and data references
+
+- **Python:** [Language documentation](https://docs.python.org/3/) and
+  [typing](https://docs.python.org/3/library/typing.html)
+- **DuckLake:** [Project documentation](https://ducklake.select/docs/stable/) and
+  [DuckDB usage](https://ducklake.select/docs/stable/duckdb/introduction.html)
+- **dlt:** [Documentation](https://dlthub.com/docs/intro),
+  [REST API source](https://dlthub.com/docs/dlt-ecosystem/verified-sources/rest_api),
+  and [filesystem destination](https://dlthub.com/docs/dlt-ecosystem/destinations/filesystem)
+- **Jupyter and IPython:** [Jupyter documentation](https://docs.jupyter.org/en/latest/),
+  [Jupyter notebooks in VS Code](https://code.visualstudio.com/docs/datascience/jupyter-notebooks),
+  [IPython](https://ipython.readthedocs.io/en/stable/), and
+  [IPython kernel](https://ipykernel.readthedocs.io/en/stable/)
+- **DataFrame and columnar tools:** [pandas](https://pandas.pydata.org/docs/),
+  [Polars](https://docs.pola.rs/), and
+  [PyArrow](https://arrow.apache.org/docs/python/)
+- **Apache Parquet:** [Format documentation](https://parquet.apache.org/docs/)
+- **Microsoft SQL Server:** [SQL Server documentation](https://learn.microsoft.com/en-us/sql/sql-server/)
+- **NYC Open Data:** [Yellow Taxi Trip Data](https://data.cityofnewyork.us/Transportation/Yellow-Taxi-Trip-Data/4b4i-vvec),
+  [NYC Taxi Zones](https://data.cityofnewyork.us/Transportation/NYC-Taxi-Zones/8meu-9t5y),
+  and [Socrata API documentation](https://dev.socrata.com/docs/)
+- **TOML configuration:** [TOML specification](https://toml.io/en/),
+  [Python `tomllib`](https://docs.python.org/3/library/tomllib.html), and
+  [`tomli`](https://github.com/hukkin/tomli) for Python 3.10 (builtin to modern Python)

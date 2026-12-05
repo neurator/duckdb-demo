@@ -1,0 +1,7 @@
+# Demo settings. Keep credentials out of commits; this file is tracked.
+branch = "dev"
+mssql_connection_string = "Server=localhost;UID=sa;PWD=replace_me;Encrypt=no"
+
+[sql_sources]
+ducksql_datetime = "ducksql/datetime_generation.sql"
+tsql_datetime = "tsql/datetime_generation.sql"
