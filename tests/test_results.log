@@ -1,0 +1,7 @@
+Notebook execution test results
+Started (UTC): 2026-12-05T21:47:06+00:00
+Overall: PASSED
+
+1. nyc_taxi_dlt_ingestion.ipynb: PASSED
+2. duckdb_analytic_exploration.ipynb: PASSED
+3. ducklake_demonstration.ipynb: PASSED

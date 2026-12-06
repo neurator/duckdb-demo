@@ -12,6 +12,8 @@ a SQL Server instance.
 ### Main documentation resources
 
 - **DuckDB:** [Documentation](https://duckdb.org/docs/stable/), 
+  [Python client](https://duckdb.org/docs/stable/clients/python/overview.html),
+  [Core Extensions](https://duckdb.org/docs/2.0/core_extensions/overview) and 
   [Python client](https://duckdb.org/docs/stable/clients/python/overview.html) and 
   [DuckDB FAQ](https://duckdb.org/faq)
 - **DuckDB clients and tools:** [Command-line client](https://duckdb.org/docs/2.0/clients/cli/overview.html)
@@ -21,8 +23,7 @@ a SQL Server instance.
   [Awesome Ducklake repo](https://github.com/esadek/awesome-ducklake)
 - **mssql-python:** [Quickstart](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/python-sql-driver-mssql-python-quickstart)
   and [Arrow integration](https://learn.microsoft.com/en-us/sql/connect/python/mssql-python/arrow-integration)
-- **MotherDuck Web UI:** [Quick tour](https://motherduck.com/docs/getting-started/interfaces/motherduck-quick-tour/)
-  and [open the UI](https://app.motherduck.com/) (requires a MotherDuck account)
+- **MotherDuck Web UI:** [builtin UI extension](https://duckdb.org/docs/2.0/core_extensions/ui) and [Quick tour of full product](https://motherduck.com/docs/getting-started/interfaces/motherduck-quick-tour/) (requires subscription)
 
 ## Demo contents
 

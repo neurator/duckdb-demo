@@ -26,6 +26,7 @@ __pycache__/
 *.ducklake
 *.ducklake.wal
 *.parquet
+/gitexclude/
 /output.archive/
 /output/medallion_data/
 /data/nyc_taxi/dlt_output/
