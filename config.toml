@@ -1,5 +1,5 @@
-# Demo settings. Keep credentials out of commits; this file is tracked.
-branch = "main"
+# Demo settings. Keep credentials out of commits; this file is tracked for the sake of demonstration, but noramlly this would be in gitignore.
+branch = "main" 
 mssql_connection_string = "Server=localhost;UID=sa;PWD=replace_me;Encrypt=no"
 
 [sql_sources]
