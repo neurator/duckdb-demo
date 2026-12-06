@@ -1,5 +1,5 @@
 # Demo settings. Keep credentials out of commits; this file is tracked.
-branch = "dev"
+branch = "main"
 mssql_connection_string = "Server=localhost;UID=sa;PWD=replace_me;Encrypt=no"
 
 [sql_sources]
