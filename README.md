@@ -14,6 +14,7 @@ a SQL Server instance.
 - **DuckDB:** [Documentation](https://duckdb.org/docs/stable/), 
   [Python client](https://duckdb.org/docs/stable/clients/python/overview.html),
   [Core Extensions](https://duckdb.org/docs/2.0/core_extensions/overview) and 
+  [Python client](https://duckdb.org/docs/stable/clients/python/overview.html) and 
   [DuckDB FAQ](https://duckdb.org/faq)
 - **DuckDB clients and tools:** [Command-line client](https://duckdb.org/docs/2.0/clients/cli/overview.html)
   and [other language clients and platforms](https://duckdb.org/docs/2.0/clients/overview.html)
