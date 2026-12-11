@@ -76,6 +76,151 @@ installs the DuckLake extension the first time it runs.
 Generated database, catalog, and Parquet files remain local and are excluded by
 `.gitignore`; rerun the notebooks to create them.
 
+## Architecture (C4-style)
+
+### 1. System context
+
+The demo is a local analytics workspace for a person exploring the included NYC
+Taxi data and the integrated SQL and lakehouse technologies. It may retrieve
+fresh source data from the public NYC Open Data APIs and can optionally use a
+SQL Server instance for datetime-dimension generation.
+
+```mermaid
+flowchart LR
+    analyst["Analyst<br/>[Person]<br/>Runs notebooks and inspects outputs"]
+
+    subgraph demo["DuckDB Demo Workspace"]
+        system["Local analytics demo<br/>[Software System]<br/>Ingests, analyzes, and transforms NYC Taxi data"]
+    end
+
+    nyc["NYC Open Data<br/>[External System]<br/>Yellow Taxi trips and taxi zones"]
+    sqlserver["SQL Server<br/>[External System]<br/>Optional datetime-dimension source"]
+    filesystem["Local filesystem<br/>[External System]<br/>JSONL, CSV, DuckDB, Parquet, and DuckLake outputs"]
+
+    analyst -->|"opens notebooks and runs cells"| system
+    system -->|"requests bounded public-data resources"| nyc
+    system -. "uses when configured and reachable" .-> sqlserver
+    system <-->|"reads snapshots and writes generated artifacts"| filesystem
+```
+
+### 2. Container view
+
+The repository has a notebook-based runtime, rather than a deployed application.
+VS Code and Jupyter host the Python containers, `setup.py` provides typed
+initializers and shared configuration, and generated data remains in repository
+folders.
+
+```mermaid
+flowchart TB
+    analyst["Analyst<br/>[Person]"]
+
+    subgraph runtime["VS Code / Jupyter runtime"]
+        ingestion["NYC Taxi Ingestion Notebook<br/>[Container: Jupyter Notebook]<br/>Retrieves and validates source resources"]
+        analytics["Analytics Notebook<br/>[Container: Jupyter Notebook]<br/>Joins, summarizes, and exports results"]
+        ducklake["DuckLake Notebook<br/>[Container: Jupyter Notebook]<br/>Builds bronze, silver, and gold layers"]
+        setup["setup.py<br/>[Container: Python module]<br/>Validates config and creates typed setups"]
+    end
+
+    dlt["dlt REST and filesystem pipeline<br/>[Container: Python library]<br/>Fetches API resources to JSONL"]
+    duckdb["DuckDB<br/>[Container: Embedded analytical engine]<br/>Queries JSONL and Parquet"]
+    lake["DuckLake extension<br/>[Container: DuckDB extension]<br/>Manages catalog metadata and snapshots"]
+
+    nyc["NYC Open Data APIs<br/>[External System]"]
+    sqlserver["SQL Server<br/>[External System]<br/>Optional"]
+    config["config.toml / SQL source files<br/>[File]"]
+    input["data/nyc_taxi/*.jsonl and *.csv<br/>[File storage]"]
+    output["output/<br/>[File storage]<br/>DuckDB, Parquet, catalog, and medallion data"]
+
+    analyst -->|"runs cells"| ingestion
+    analyst -->|"runs cells"| analytics
+    analyst -->|"runs cells"| ducklake
+
+    ingestion --> setup
+    analytics --> setup
+    ducklake --> setup
+    setup --> config
+
+    ingestion --> dlt
+    dlt --> nyc
+    dlt -->|"writes run-specific JSONL"| input
+    input -->|"read_json_auto / read_csv_auto"| duckdb
+    ingestion -->|"persists inspected tables"| duckdb
+
+    input -->|"read JSON/CSV sources"| analytics
+    analytics --> duckdb
+    analytics -. "queries datetime bounds" .-> sqlserver
+    duckdb -->|"writes analytics database and Parquet"| output
+
+    input -->|"lands bronze sources"| ducklake
+    ducklake --> lake
+    lake --> duckdb
+    lake -->|"stores metadata"| output
+    lake -->|"stores table Parquet"| output
+```
+
+### 3. Component view
+
+The component boundaries below correspond to the notebooks and helpers used
+directly by this repository. SQL Server is a fallback path; local DuckDB
+execution is the default for reproducible examples.
+
+```mermaid
+flowchart LR
+    subgraph setup["setup.py"]
+        config["Configuration loader"]
+        analyticsSetup["Analytics initializer"]
+        ingestionSetup["Ingestion initializer"]
+        lakeSetup["DuckLake initializer"]
+    end
+
+    subgraph ingestion["nyc_taxi_dlt_ingestion.ipynb"]
+        source["REST API source"]
+        validation["Row-count validation"]
+        jsonscan["JSONL schema and join scan"]
+    end
+
+    subgraph analytics["duckdb_analytic_exploration.ipynb"]
+        schema["Schema inspection"]
+        joins["Trip and zone joins"]
+        datetime["Datetime-dimension generator"]
+        export["DuckDB and Parquet export"]
+    end
+
+    subgraph lakehouse["ducklake_demonstration.ipynb"]
+        bronze["Bronze landing"]
+        silver["Silver joins and quality"]
+        gold["Gold aggregations"]
+        snapshot["Snapshot and time-travel reads"]
+    end
+
+    nyc["NYC APIs"] --> source
+    source -->|"dlt filesystem destination"| jsonl["JSONL data"]
+    source --> validation
+    jsonl --> jsonscan
+    jsonscan -->|"trip and zone tables"| analyticsDb["nyc_taxi_analytics.duckdb"]
+
+    config --> ingestionSetup
+    config --> analyticsSetup
+    config --> lakeSetup
+
+    jsonl --> schema
+    schema --> joins
+    joins --> export
+    datetime -->|"UTC minute spine"| joins
+    sqlserver["SQL Server"] -. "optional result" .-> datetime
+    ducksql["DuckDB SQL fallback"] --> datetime
+    export --> analyticsDb
+    export -->|"enriched trips"| parquet["yellow_taxi_trips_enriched.parquet"]
+
+    jsonl --> bronze
+    csv["dates.csv"] --> bronze
+    bronze -->|"typed and joined"| silver
+    silver --> gold
+    bronze --> snapshot
+    lakeCatalog["medallion_catalog.ducklake"] --> snapshot
+    lakeData["medallion_data/**/*.parquet"] --> snapshot
+```
+
 ## Directory structure
 
 ```text
